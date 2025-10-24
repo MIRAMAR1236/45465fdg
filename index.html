@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Cup Live - البث المباشر الملكي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+         :root {
+            --gold: #D4AF37;
+            --royal-blue: #0F1E3F;
+            --deep-blue: #1A2B4F;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0f1f 0%, #1a2b4f 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .royal-bg {
+            background: linear-gradient(135deg, var(--royal-blue) 0%, var(--deep-blue) 100%);
+        }
+        
+        .stadium-hero {
+            background: linear-gradient(rgba(10, 15, 31, 0.8), rgba(10, 15, 31, 0.9)), url('https://images.unsplash.com/photo-1575361204480-aadea25e6e68?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .crown-badge {
+            background: linear-gradient(135deg, var(--gold) 0%, #B8941F 100%);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+        }
+        
+        .royal-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 20px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .royal-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+        }
+        
+        .royal-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(212, 175, 55, 0.5);
+        }
+        
+        .live-indicator {
+            background: linear-gradient(135deg, #FF4B4B 0%, #D10000 100%);
+            box-shadow: 0 0 20px rgba(255, 75, 75, 0.5);
+            animation: pulse 2s infinite;
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            z-index: 10;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 75, 75, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 75, 75, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 75, 75, 0);
+            }
+        }
+        
+        .gold-text {
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+        
+        .royal-btn {
+            background: linear-gradient(135deg, var(--gold) 0%, #B8941F 100%);
+            color: var(--royal-blue);
+            font-weight: 700;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .royal-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.4);
+        }
+        
+        .score-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold) 0%, #FFFFFF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            align-items: start;
+        }
+        
+        .matches-grid>div {
+            align-self: start;
+        }
+        
+        .video-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .video-modal.active {
+            display: flex;
+        }
+        
+        .video-container {
+            width: 95%;
+            height: 85%;
+            background: black;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid var(--gold);
+            position: relative;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .video-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        @media (max-width: 768px) {
+            .video-container {
+                width: 98%;
+                height: 70%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="royal-bg shadow-2xl sticky top-0 z-50 border-b border-gold-500/30">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <div class="bg-gradient-to-r from-yellow-600 to-yellow-500 rounded-full p-3">
+                    <i class="fas fa-trophy text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold gold-text">كأس العالم <span class="text-white">FIFA</span></h1>
+                    <p class="text-sm text-gray-300">البث المباشر الملكي</p>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex space-x-8 space-x-reverse">
+                <a href="#" class="nav-link text-white font-medium">الرئيسية</a>
+                <a href="#live" class="nav-link text-white font-medium">المباريات المباشرة</a>
+                <a href="#" class="nav-link text-white font-medium">الفرق</a>
+            </nav>
+
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <button class="royal-btn px-6 py-2 rounded-full text-sm font-bold">
+                    <i class="fas fa-crown mr-2"></i> اشترك الآن
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="stadium-hero py-20 md:py-28 relative overflow-hidden">
+        <div class="container mx-auto px-4 text-center relative z-10">
+            <div class="crown-badge inline-block px-6 py-2 rounded-full text-white font-bold mb-6">
+                البث المباشر الحصري
+            </div>
+
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
+                <span class="gold-text">شاهد</span> <span class="text-white">مباريات كأس العالم</span>
+            </h1>
+
+            <p class="text-xl md:text-2xl text-gray-200 mb-8 max-w-3xl mx-auto leading-relaxed">
+                انضم إلى الملايين حول العالم وشاهد أهم البطولات بكامل الفخامة والجودة العالية. البث المباشر الحصري داخل المنصة.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center mt-10">
+                <a href="#live" class="royal-btn px-8 py-4 rounded-xl text-lg font-bold flex items-center justify-center gap-3">
+                    <i class="fas fa-play-circle"></i> ابدأ المشاهدة الآن
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Matches Section -->
+    <section id="live" class="py-16 md:py-20 bg-gradient-to-b from-gray-900 to-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                    <span class="gold-text">المباريات</span> <span class="text-white">المباشرة</span>
+                </h2>
+                <p class="text-xl text-gray-300 max-w-2xl mx-auto">
+                    شاهد أهم مباريات كأس العالم مباشرة وبجودة فائقة
+                </p>
+            </div>
+
+            <div id="liveGrid" class="matches-grid">
+                <!-- الكروت ستضاف هنا بالجافاسكريبت -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal للفيديو -->
+    <div id="videoModal" class="video-modal">
+        <div class="video-container">
+            <button class="close-btn" onclick="closeVideo()">
+                <i class="fas fa-times"></i>
+            </button>
+            <iframe id="videoFrame" class="video-iframe" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <script>
+        const matches = [{
+            time: "20:00",
+            teams: ["Nottingham Forest", "FC Porto"],
+            link: "https://pl.yallashooot.video/albaplayer/1bein1/?serv=1"
+        }, {
+            time: "20:00",
+            teams: ["AS Roma", "Plzen"],
+            link: "https://pl.yallashooot.video/albaplayer/bein3/?serv=2"
+        }, {
+            time: "20:00",
+            teams: ["Lyon", "Basel"],
+            link: "https://pl.yallashooot.video/albaplayer/bein4/?serv=4"
+        }, {
+            time: "17:45",
+            teams: ["Fenerbahce", "Stuttgart"],
+            link: "https://pl.yallashooot.video/albaplayer/bein4/?serv=1"
+        }, {
+            time: "17:45",
+            teams: ["Genk", "Betis"],
+            link: "https://pl.yallashooot.video/albaplayer/bein22/?serv=1"
+        }, {
+            time: "17:45",
+            teams: ["Feyenoord", "Panathinaikos"],
+            link: "https://pl.yallashooot.video/albaplayer/bein5/?serv=1"
+        }];
+
+        const grid = document.getElementById("liveGrid");
+        const videoModal = document.getElementById("videoModal");
+        const videoFrame = document.getElementById("videoFrame");
+
+        // دالة فتح الفيديو
+        function openVideo(link) {
+            if (link) {
+                videoFrame.src = link;
+                videoModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        // دالة إغلاق الفيديو
+        function closeVideo() {
+            videoModal.classList.remove('active');
+            videoFrame.src = '';
+            document.body.style.overflow = 'auto';
+        }
+
+        // إغلاق الفيديو عند النقر خارج الصندوق
+        videoModal.addEventListener('click', function(e) {
+            if (e.target === videoModal) {
+                closeVideo();
+            }
+        });
+
+        // إنشاء كروت المباريات
+        matches.forEach((match) => {
+            const card = document.createElement("div");
+            card.className = "royal-card p-6";
+            card.innerHTML = `
+                <div class="relative">
+                    <div class="live-indicator text-white text-xs flex items-center gap-2">
+                        <span class="w-2 h-2 bg-white rounded-full animate-pulse"></span>
+                        مباشر
+                    </div>
+                    <h3 class="text-xl font-bold text-white text-center mb-6 mt-4">${match.teams[0]} × ${match.teams[1]}</h3>
+                    <div class="score-display text-center mb-6">${match.time}</div>
+                    <button onclick="openVideo('${match.link}')" class="royal-btn w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2">
+                        <i class="fas fa-play-circle"></i>
+                        شاهد المباراة
+                    </button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    </script>
+</body>
+
+</html>
